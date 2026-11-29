@@ -10,6 +10,7 @@ import logo from '../../../logos/patchwork-logo.svg'
 import type {
   Answer, CachedTarget, DesktopAPI, Device, Dtype, EditorModel, EditorProfile, JobEvent, JobRequest, Run, Target, Workspace,
 } from '../shared/types'
+import { Markdown } from './Markdown'
 import './style.css'
 
 declare global {
@@ -91,7 +92,7 @@ function Response({ answer, label, running }: { answer?: Answer; label: string; 
   return <Panel title={label} icon={<MessageSquare size={15} />} className="response"
     action={answer && <small>{answer.generated_tokens} tokens · {answer.generation_seconds.toFixed(1)}s</small>}>
     {answer ? <div className="answer">
-      <div>{answer.answer || 'The model returned no final text.'}</div>
+      {answer.answer.trim() ? <Markdown text={answer.answer} /> : <div>The model returned no final text.</div>}
       {answer.reached_token_limit && <small>Token limit reached</small>}
       {answer.raw_output !== answer.answer && <details><summary>Raw output</summary><pre>{answer.raw_output}</pre></details>}
     </div> : <Empty icon={<MessageSquare size={19} />}
