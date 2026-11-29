@@ -8,6 +8,11 @@ import type { EditorProfile, JobRequest } from '../shared/types'
 
 let window: BrowserWindow | null = null
 
+function iconPath() {
+  const path = join(app.getAppPath(), 'resources', 'icon.png')
+  return existsSync(path) ? path : undefined
+}
+
 function createWindow() {
   window = new BrowserWindow({
     width: 1320,
@@ -16,6 +21,7 @@ function createWindow() {
     minHeight: 650,
     backgroundColor: '#171819',
     title: 'Patchwork',
+    icon: iconPath(),
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     trafficLightPosition: { x: 18, y: 18 },
     webPreferences: { preload: join(__dirname, '../preload/index.js'), sandbox: true, contextIsolation: true },
@@ -40,6 +46,8 @@ if (!app.requestSingleInstanceLock()) {
   void app.whenReady().then(() => {
     const env = join(app.getAppPath(), '..', '.env')
     if (existsSync(env)) process.loadEnvFile(env)
+    const icon = iconPath()
+    if (process.platform === 'darwin' && icon) app.dock?.setIcon(icon)
 
     const handle = <Args extends unknown[], Result>(channel: string, fn: (...args: Args) => Result) => {
       ipcMain.handle(channel, (event, ...args) => {
