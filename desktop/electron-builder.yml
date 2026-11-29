@@ -1,0 +1,27 @@
+# Builds a standalone Patchwork.app (and Windows/Linux equivalents) from the electron-vite output.
+# The app still runs Patchwork from this repository's .venv; see src/main/paths.ts.
+appId: dev.patchwork.desktop
+productName: Patchwork
+directories:
+  output: dist
+  buildResources: resources
+# The renderer is bundled by Vite and the main process only uses Electron and Node built-ins,
+# so no node_modules are needed at runtime.
+files:
+  - out/**
+  - resources/icon.png
+  - "!node_modules/**"
+mac:
+  target: dir
+  icon: resources/icon.png
+  category: public.app-category.developer-tools
+  # Local builds are ad-hoc signed. The hardened runtime needs a real Developer ID signature
+  # (ad-hoc signed Electron apps fail library validation with it), so it is off here.
+  identity: "-"
+  hardenedRuntime: false
+win:
+  target: dir
+  icon: resources/icon.png
+linux:
+  target: dir
+  icon: resources/icon.png

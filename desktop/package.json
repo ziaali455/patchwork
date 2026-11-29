@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "electron-vite dev --watch",
     "build": "tsc --noEmit && electron-vite build",
-    "start": "electron-vite preview"
+    "start": "electron-vite preview",
+    "package": "npm run build && electron-builder"
   },
   "dependencies": {
     "katex": "^0.19.1",
@@ -25,11 +26,13 @@
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.0.0",
     "electron": "^42.0.0",
+    "electron-builder": "^26.18.1",
     "electron-vite": "^5.0.0",
     "typescript": "~5.9.3",
     "vite": "^7.0.0"
   },
   "overrides": {
     "katex": "$katex"
-  }
+  },
+  "description": "Desktop app for prompting, editing and versioning local models with Patchwork"
 }

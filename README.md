@@ -51,6 +51,8 @@ Start an edit from **Edit**, then open its run in **History** to review the benc
 
 Run `npm --prefix desktop run build` to type-check and build the app, then `npm --prefix desktop start` to launch that build. Both modes use the repository's `.venv`. Set `PATCHWORK_PYTHON` to an absolute interpreter path to use a different Patchwork environment.
 
+To build a standalone app with its own name and icon, run `npm --prefix desktop run package`. On macOS this creates `desktop/dist/mac-arm64/Patchwork.app`, which you can drag to Applications and open like any other app. The packaged app still runs Patchwork from the `.venv` and `.env` of the checkout it was built from, so rebuild it if you move the repository. Apps opened from Finder or the Dock don't see variables exported in your shell profile, so put `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` in the repository's `.env` or enter the key in **Editor settings**. A key saved by the development build can't be read by the packaged app, and the reverse is also true, so enter it again after switching. Local builds are ad-hoc signed and are meant for the machine that built them.
+
 ## Run your first patch
 
 1. Set `ANTHROPIC_API_KEY` to a key from the [Claude Console](https://platform.claude.com/). Requests use [API billing](https://platform.claude.com/docs/en/about-claude/pricing). Anthropic doesn't allow third-party tools to use Claude.ai subscription logins ([policy](https://code.claude.com/docs/en/legal-and-compliance)).
