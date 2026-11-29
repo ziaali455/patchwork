@@ -11,6 +11,7 @@ import type {
   Answer, CachedTarget, DesktopAPI, Device, Dtype, EditorModel, EditorProfile, JobEvent, JobRequest, Run, Target, Workspace,
 } from '../shared/types'
 import { Markdown } from './Markdown'
+import { Onboarding, onboardingSeen } from './Onboarding'
 import './style.css'
 
 declare global {
@@ -287,6 +288,7 @@ function App() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [logOpen, setLogOpen] = useState(false)
+  const [touring, setTouring] = useState(() => !onboardingSeen())
 
   useEffect(() => {
     // Skip half-typed number fields (0 or blank) so they don't overwrite the last valid value.
@@ -395,6 +397,7 @@ function App() {
         <button onClick={() => setPage('Editor settings')} className={page === 'Editor settings' ? 'selected' : ''}
           aria-current={page === 'Editor settings' ? 'page' : undefined}><Settings2 size={17} />Editor settings</button>
       </nav>
+      <button className="tour-button" onClick={() => setTouring(true)}><CircleHelp size={16} />How Patchwork works</button>
       <div className="sidebar-foot"><span className="local-dot" /><span>Local workspace</span></div>
     </aside>
     <main>
@@ -528,6 +531,10 @@ function App() {
       <footer className="statusbar"><span><Cpu size={13} /> {device.toUpperCase()}</span>
         <span>{running ? 'Job running' : 'Local runtime'} <i className={running ? 'busy-dot' : 'local-dot'} /></span></footer>
     </main>
+    {touring && <Onboarding onClose={destination => {
+      setTouring(false)
+      if (destination) setPage(destination)
+    }} />}
   </div>
 }
 
