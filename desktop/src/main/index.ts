@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { app, BrowserWindow, ipcMain } from 'electron'
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { cachedTargets, cancelJob, listEditorModels, startJob } from './jobs'
 import { saveEditor, updateStore, workspace } from './store'
+import { studyUrl } from '../shared/links'
 import type { EditorProfile, JobRequest } from '../shared/types'
 
 let window: BrowserWindow | null = null
@@ -26,7 +27,10 @@ function createWindow() {
     trafficLightPosition: { x: 18, y: 18 },
     webPreferences: { preload: join(__dirname, '../preload/index.js'), sandbox: true, contextIsolation: true },
   })
-  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  window.webContents.setWindowOpenHandler(({ url }) => {
+    if (url === studyUrl) void shell.openExternal(url)
+    return { action: 'deny' }
+  })
   window.webContents.on('will-navigate', event => event.preventDefault())
   window.on('closed', () => { window = null })
   const devUrl = process.env.ELECTRON_RENDERER_URL
