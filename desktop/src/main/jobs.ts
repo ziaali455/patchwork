@@ -5,10 +5,10 @@ import { mkdtemp, mkdir, rename, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { app, BrowserWindow, dialog } from 'electron'
+import { repository } from './paths'
 import { editorConnection, keyEnv, readJson, readStore, updateStore } from './store'
 import type { CachedTarget, EditorModel, EditorProfile, JobEvent, JobRequest, Run, Target } from '../shared/types'
 
-const repository = join(app.getAppPath(), '..')
 let active: { child?: ChildProcess; cancelled: boolean } | undefined
 
 const runPath = (id: string) => join(app.getPath('userData'), 'runs', id)
@@ -39,7 +39,7 @@ function runPython(
     repository, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python',
   )
   if (!existsSync(python)) {
-    throw new Error('Patchwork’s Python environment is missing. Run uv sync --extra local from the repository.')
+    throw new Error(`Patchwork’s Python environment is missing at ${python}. Run uv sync --extra local in ${repository}.`)
   }
   if (job.cancelled) throw new Error('Cancelled')
   return new Promise<void>((resolve, reject) => {

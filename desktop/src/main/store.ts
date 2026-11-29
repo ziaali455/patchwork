@@ -84,9 +84,16 @@ function editorKey(provider: Provider, endpoint: string) {
   const allowedEndpoint = store.compatibleKeyEndpoint ??
     (store.editor.provider === 'openai-compatible' ? store.editor.endpoint.trim().replace(/\/+$/, '') : '')
   const stored = provider !== 'openai-compatible' || endpoint === allowedEndpoint ? store.keys[provider] : undefined
-  return stored
-    ? safeStorage.decryptString(Buffer.from(stored, 'base64'))
-    : process.env[keyEnv[provider]]
+  if (!stored) return process.env[keyEnv[provider]]
+  try {
+    return safeStorage.decryptString(Buffer.from(stored, 'base64'))
+  } catch {
+    // Keys are encrypted with a per-app keychain entry, so a key saved by the development build
+    // can't be read by the packaged app (and vice versa).
+    const fallback = process.env[keyEnv[provider]]
+    if (fallback) return fallback
+    throw new Error('Patchwork can’t read the saved API key, which was probably saved by a different build of the app. Enter the key again in Editor settings.')
+  }
 }
 
 export function saveEditor(profile: EditorProfile, key?: string) {
