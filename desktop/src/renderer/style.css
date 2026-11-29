@@ -122,6 +122,23 @@ summary { cursor: pointer; color: var(--muted); font-size: 12px; line-height: 1.
 .empty .text-button { margin-top: 14px; }
 .answer { display: grid; gap: 12px; white-space: pre-wrap; overflow-wrap: anywhere; padding: 17px; line-height: 1.65; min-height: 180px; }
 .answer pre { white-space: pre-wrap; }
+.markdown { white-space: normal; min-width: 0; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown p, .markdown ul, .markdown ol, .markdown pre, .markdown table, .markdown blockquote { margin: 0 0 .85em; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4 { margin: 1.2em 0 .5em; font-size: 15px; font-weight: 650; line-height: 1.4; }
+.markdown h1 { font-size: 17px; }
+.markdown ul, .markdown ol { padding-left: 1.4em; }
+.markdown li + li { margin-top: .25em; }
+.markdown code { font-family: var(--mono); font-size: .9em; background: var(--inset); border: 1px solid var(--line); border-radius: 4px; padding: .05em .3em; }
+.markdown pre { background: var(--inset); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; overflow-x: auto; }
+.markdown pre code { background: none; border: 0; padding: 0; }
+.markdown blockquote { padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); }
+.markdown table { border-collapse: collapse; display: block; overflow-x: auto; }
+.markdown th, .markdown td { border: 1px solid var(--line); padding: 4px 9px; }
+.markdown hr { border: 0; border-top: 1px solid var(--line); margin: 1em 0; }
+.markdown .katex { font-size: 1.08em; }
+.markdown .katex-display { margin: .6em 0 .9em; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 .download-form { display: grid; padding: 16px; grid-template-columns: minmax(155px, 2fr) minmax(70px, 1fr) auto; align-items: end; gap: 12px; }
 .narrow { max-width: 620px; }
 .row-button {
