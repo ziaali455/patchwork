@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain } from 'electron'
+import { repository } from './paths'
 import { cachedTargets, cancelJob, listEditorModels, startJob } from './jobs'
 import { saveEditor, updateStore, workspace } from './store'
 import type { EditorProfile, JobRequest } from '../shared/types'
@@ -44,7 +45,7 @@ if (!app.requestSingleInstanceLock()) {
     window?.focus()
   })
   void app.whenReady().then(() => {
-    const env = join(app.getAppPath(), '..', '.env')
+    const env = join(repository, '.env')
     if (existsSync(env)) process.loadEnvFile(env)
     const icon = iconPath()
     if (process.platform === 'darwin' && icon) app.dock?.setIcon(icon)
