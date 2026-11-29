@@ -17,6 +17,39 @@ declare global {
 }
 
 const api = window.patchwork
+
+type RunSettings = { device: Device, dtype: Dtype, tokens: number, thinking: boolean, passes: number, cases: number }
+const settingsKey = 'patchwork.runSettings'
+const defaultSettings: RunSettings = { device: 'cpu', dtype: 'float32', tokens: 512, thinking: false, passes: 10, cases: 5 }
+const devices: Device[] = ['cpu', 'mps', 'cuda']
+const dtypes: Dtype[] = ['float32', 'float16', 'bfloat16']
+
+function loadSettings(): RunSettings {
+  try {
+    const saved = JSON.parse(localStorage.getItem(settingsKey) ?? '{}')
+    const count = (value: unknown, fallback: number, max = Infinity) =>
+      Number.isInteger(value) && (value as number) >= 1 && (value as number) <= max ? value as number : fallback
+    return {
+      device: devices.includes(saved.device) ? saved.device : defaultSettings.device,
+      dtype: dtypes.includes(saved.dtype) ? saved.dtype : defaultSettings.dtype,
+      tokens: count(saved.tokens, defaultSettings.tokens, 32768),
+      thinking: typeof saved.thinking === 'boolean' ? saved.thinking : defaultSettings.thinking,
+      passes: count(saved.passes, defaultSettings.passes),
+      cases: count(saved.cases, defaultSettings.cases),
+    }
+  } catch {
+    return defaultSettings
+  }
+}
+
+function saveSettings(settings: RunSettings) {
+  try {
+    localStorage.setItem(settingsKey, JSON.stringify(settings))
+  } catch {
+    // Storage can be unavailable; settings then last only for this session.
+  }
+}
+
 const pages = [
   { label: 'Playground', icon: MessageSquare, subtitle: 'Prompt a local model and compare responses across versions.' },
   { label: 'Models', icon: Layers3, subtitle: 'Download and manage the checkpoints in your workspace.' },
@@ -240,18 +273,24 @@ function App() {
   const [goal, setGoal] = useState('')
   const [repo, setRepo] = useState('')
   const [revision, setRevision] = useState('')
-  const [device, setDevice] = useState<Device>('cpu')
-  const [dtype, setDtype] = useState<Dtype>('float32')
-  const [tokens, setTokens] = useState(512)
-  const [thinking, setThinking] = useState(false)
-  const [passes, setPasses] = useState(10)
-  const [cases, setCases] = useState(5)
+  const [initial] = useState(loadSettings)
+  const [device, setDevice] = useState(initial.device)
+  const [dtype, setDtype] = useState(initial.dtype)
+  const [tokens, setTokens] = useState(initial.tokens)
+  const [thinking, setThinking] = useState(initial.thinking)
+  const [passes, setPasses] = useState(initial.passes)
+  const [cases, setCases] = useState(initial.cases)
   const [job, setJob] = useState<JobEvent>()
   const [answers, setAnswers] = useState<JobEvent['answers']>()
   const [running, setRunning] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [logOpen, setLogOpen] = useState(false)
+
+  useEffect(() => {
+    // Skip half-typed number fields (0 or blank) so they don't overwrite the last valid value.
+    if (tokens >= 1 && passes >= 1 && cases >= 1) saveSettings({ device, dtype, tokens, thinking, passes, cases })
+  }, [device, dtype, tokens, thinking, passes, cases])
 
   useEffect(() => {
     if (!api) {
